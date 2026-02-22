@@ -1,4 +1,4 @@
-package input
+package main
 
 import (
 	"errors"
@@ -7,13 +7,13 @@ import (
 	"os"
 )
 
-var ErrNoInput = errors.New("no markdown input provided")
+var errNoInput = errors.New("no markdown input provided")
 
-// Read reads markdown from a file path or stdin.
+// readInput reads markdown from a file path or stdin.
 // Path precedence:
 // 1) Non-empty and not "-": read file.
 // 2) "-" or empty with piped stdin: read stdin.
-func Read(path string, stdin *os.File) ([]byte, error) {
+func readInput(path string, stdin *os.File) ([]byte, error) {
 	if path != "" && path != "-" {
 		b, err := os.ReadFile(path)
 		if err != nil {
@@ -22,12 +22,12 @@ func Read(path string, stdin *os.File) ([]byte, error) {
 		return b, nil
 	}
 
-	isPipe, err := HasPipedData(stdin)
+	isPipe, err := hasPipedData(stdin)
 	if err != nil {
 		return nil, err
 	}
 	if !isPipe {
-		return nil, ErrNoInput
+		return nil, errNoInput
 	}
 
 	b, err := io.ReadAll(stdin)
@@ -37,7 +37,7 @@ func Read(path string, stdin *os.File) ([]byte, error) {
 	return b, nil
 }
 
-func HasPipedData(stdin *os.File) (bool, error) {
+func hasPipedData(stdin *os.File) (bool, error) {
 	info, err := stdin.Stat()
 	if err != nil {
 		return false, fmt.Errorf("stat stdin: %w", err)

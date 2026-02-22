@@ -13,6 +13,7 @@ This project is inspired by `gh-markdown-preview` behavior, but built as a stand
 ## Install
 
 ```bash
+go install github.com/revrost/markdown/cmd/markdown@latest
 go build -o markdown ./cmd/markdown
 ```
 

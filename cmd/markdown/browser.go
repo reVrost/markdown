@@ -1,4 +1,4 @@
-package browser
+package main
 
 import (
 	"fmt"
@@ -6,18 +6,18 @@ import (
 	"runtime"
 )
 
-func Open(url string, name string, newWindow bool) error {
+func openBrowser(url string, name string, newWindow bool) error {
 	switch name {
 	case "", "default":
-		return run(openDefaultCommand(url))
+		return runBrowserCommand(openDefaultBrowserCommand(url))
 	case "chrome":
-		return run(openChromeCommand(url, newWindow))
+		return runBrowserCommand(openChromeBrowserCommand(url, newWindow))
 	default:
 		return fmt.Errorf("unsupported browser %q (valid: default, chrome)", name)
 	}
 }
 
-func run(cmd *exec.Cmd, err error) error {
+func runBrowserCommand(cmd *exec.Cmd, err error) error {
 	if err != nil {
 		return err
 	}
@@ -27,7 +27,7 @@ func run(cmd *exec.Cmd, err error) error {
 	return nil
 }
 
-func openDefaultCommand(url string) (*exec.Cmd, error) {
+func openDefaultBrowserCommand(url string) (*exec.Cmd, error) {
 	switch runtime.GOOS {
 	case "darwin":
 		return exec.Command("open", url), nil
@@ -40,7 +40,7 @@ func openDefaultCommand(url string) (*exec.Cmd, error) {
 	}
 }
 
-func openChromeCommand(url string, newWindow bool) (*exec.Cmd, error) {
+func openChromeBrowserCommand(url string, newWindow bool) (*exec.Cmd, error) {
 	switch runtime.GOOS {
 	case "darwin":
 		args := []string{"-na", "Google Chrome", "--args"}

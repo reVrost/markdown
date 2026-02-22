@@ -17,9 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/revrost/markdown/internal/browser"
 	"github.com/revrost/markdown/internal/daemon"
-	"github.com/revrost/markdown/internal/input"
 	md "github.com/revrost/markdown/internal/markdown"
 	"github.com/revrost/markdown/internal/server"
 	"github.com/revrost/markdown/internal/watch"
@@ -87,7 +85,7 @@ func runRender(args []string) error {
 		return err
 	}
 
-	src, err := input.Read(path, os.Stdin)
+	src, err := readInput(path, os.Stdin)
 	if err != nil {
 		return err
 	}
@@ -228,7 +226,7 @@ func runPreview(args []string) error {
 }
 
 func runStaticPreview(ctx context.Context, cfg previewConfig) error {
-	src, err := input.Read(cfg.inputPath, os.Stdin)
+	src, err := readInput(cfg.inputPath, os.Stdin)
 	if err != nil {
 		return err
 	}
@@ -344,7 +342,7 @@ func previewOnReady(cfg previewConfig) func(url string) error {
 		if !cfg.open {
 			return nil
 		}
-		if err := browser.Open(url, cfg.browserName, cfg.newWindow); err != nil {
+		if err := openBrowser(url, cfg.browserName, cfg.newWindow); err != nil {
 			return fmt.Errorf("open browser: %w", err)
 		}
 		return nil
